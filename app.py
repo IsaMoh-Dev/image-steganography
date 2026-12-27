@@ -32,6 +32,10 @@ h1 { font-size:2.6rem !important; margin-bottom:.25rem !important; }
 .stButton>button,.stDownloadButton>button { border-radius:11px; border:1px solid rgba(139,124,255,.45); background:linear-gradient(120deg,#7968ee,#9b6ff1); color:white; font-weight:700; min-height:2.8rem; box-shadow:0 8px 22px rgba(122,102,235,.18); transition:transform .15s,filter .15s; }
 .stButton>button:hover,.stDownloadButton>button:hover { transform:translateY(-1px); filter:brightness(1.1); }
 [data-testid="stFileUploader"] section { border:1px dashed rgba(145,158,201,.4); border-radius:15px; background:rgba(15,24,39,.55); }
+.st-key-encode-message textarea,.st-key-decoded-message-display textarea { background-color:#111a2b !important; color:#edf2ff !important; -webkit-text-fill-color:#edf2ff !important; caret-color:#68e0c0; }
+.st-key-encode-message textarea::placeholder { color:#92a0bd !important; opacity:1; }
+.st-key-encode-message label,.st-key-decoded-message-display label { color:#edf2ff !important; }
+.st-key-decoded-message-display textarea:disabled { opacity:1; }
 [data-testid="stMetric"] { background:linear-gradient(145deg,rgba(24,36,58,.93),rgba(15,24,39,.95)); border:1px solid var(--line); padding:1rem 1.15rem; border-radius:16px; }
 [data-testid="stMetricLabel"] { color:var(--muted); }
 .stTabs [data-baseweb="tab-list"] { gap:.45rem; background:rgba(11,17,29,.7); border-radius:12px; padding:.3rem; }
