@@ -1,0 +1,8 @@
+[theme]
+base = "dark"
+primaryColor = "#8b7cff"
+backgroundColor = "#090e19"
+secondaryBackgroundColor = "#111a2b"
+textColor = "#edf2ff"
+linkColor = "#a99cff"
+borderColor = "#26334a"
