@@ -20,7 +20,6 @@ st.markdown("""
 :root { --ink:#edf2ff; --muted:#92a0bd; --line:rgba(154,173,220,.14); --panel:#111a2b; --accent:#8b7cff; --mint:#68e0c0; }
 .stApp { background: radial-gradient(ellipse at 78% -15%, #26345b 0%, transparent 42%), linear-gradient(145deg,#090e19,#0d1422 55%,#101827); color:var(--ink); font-family:'DM Sans',sans-serif; }
 [data-testid="stSidebar"] { background:linear-gradient(180deg,#101929,#0b111d); border-right:1px solid var(--line); }
-[data-testid="stSidebar"] * { font-family:'DM Sans',sans-serif; }
 h1,h2,h3 { font-family:'Space Grotesk',sans-serif !important; letter-spacing:-.035em; }
 h1 { font-size:2.6rem !important; margin-bottom:.25rem !important; }
 .hero { padding:1.3rem 0 1.2rem; animation:rise .45s ease-out; }
@@ -64,10 +63,25 @@ def image_signature(image: Image.Image) -> tuple[tuple[int, int], str]:
 
 with st.sidebar:
     st.markdown("<div style='padding:1.05rem .3rem 1.25rem'><div style='font-size:1.8rem;color:#8b7cff'>◈</div><div style='font:700 1.12rem Space Grotesk'>INVISIBLE MESSAGE</div><div style='color:#92a0bd;font-size:.8rem;margin-top:.25rem'>IMAGE STEGANOGRAPHY LAB</div></div>", unsafe_allow_html=True)
-    page = st.radio("Workspace", ["Encode", "Decode", "Analysis"], label_visibility="collapsed")
     st.markdown("---")
     st.markdown("<div class='metric-label'>METHOD</div><div style='margin:.45rem 0 1rem'>RGB Least Significant Bit</div><div class='metric-label'>OUTPUT</div><div style='margin:.45rem 0'>Lossless PNG</div>", unsafe_allow_html=True)
     st.caption("A small pixel change. Hidden text, not encryption.")
+
+page = st.segmented_control(
+    "Workspace",
+    options=["Encode", "Decode", "Analysis"],
+    format_func=lambda item: {
+        "Encode": ":material/lock: Encode",
+        "Decode": ":material/lock_open: Decode",
+        "Analysis": ":material/analytics: Analysis",
+    }[item],
+    default="Encode",
+    required=True,
+    key="workspace-navigation",
+    label_visibility="collapsed",
+    width="stretch",
+    wrap=True,
+)
 
 st.markdown("<div class='hero'><div class='eyebrow'>Digital image security · mini project</div><h1>The Invisible Message</h1><div class='subtle'>Hide a message in plain sight, then measure the visual impact.</div></div>", unsafe_allow_html=True)
 
@@ -128,7 +142,26 @@ if page == "Encode":
         m2.metric("PSNR", "∞ dB" if mse == 0 else f"{psnr:.2f} dB", help="Peak signal-to-noise ratio; higher is better.")
         m3.metric("Visual similarity", f"{ssim:.6f}", help="Structural similarity (SSIM); values closer to 1 indicate more similar images.")
         m4.metric("Payload", f"{len(st.session_state.encoded_message.encode('utf-8')):,} bytes")
-        st.download_button("↓  Download stego-image (PNG)", st.session_state.encoded_png, file_name="stego_image.png", mime="image/png", width="stretch")
+        original_png = st.session_state.encoded_original
+        download_original, download_stego = st.columns(2)
+        with download_original:
+            st.download_button(
+                "Download original image (PNG)",
+                original_png,
+                file_name="original_image.png",
+                mime="image/png",
+                width="stretch",
+                icon=":material/download:",
+            )
+        with download_stego:
+            st.download_button(
+                "Download stego-image (PNG)",
+                st.session_state.encoded_png,
+                file_name="stego_image.png",
+                mime="image/png",
+                width="stretch",
+                icon=":material/download:",
+            )
 
 elif page == "Decode":
     st.subheader("Decode a message")
@@ -186,6 +219,13 @@ else:
             if rows:
                 df = pd.DataFrame(rows)
                 st.dataframe(df.style.format({"Capacity used (%)": "{:.2f}%", "MSE": "{:.6f}", "PSNR (dB)": "{:.2f}", "SSIM": "{:.6f}"}), width="stretch", hide_index=True, alt="Measured image quality metrics for each tested payload size")
+                st.download_button(
+                    "Download experiment results (CSV)",
+                    df.to_csv(index=False).encode("utf-8"),
+                    file_name="steganography_quality_experiment.csv",
+                    mime="text/csv",
+                    icon=":material/download:",
+                )
                 chart = alt.Chart(df).mark_line(point=alt.OverlayMarkDef(filled=True, size=80), strokeWidth=3, color="#8b7cff").encode(x=alt.X("Payload (bytes):Q", title="Payload size (bytes)"), y=alt.Y("PSNR (dB):Q", title="PSNR (dB)"), tooltip=["Payload (bytes)", "Capacity used (%)", "MSE", "PSNR (dB)"]).properties(height=300, title="Image quality as payload grows").configure_view(strokeOpacity=0).configure_axis(gridColor="#26334a", labelColor="#a9b5ce", titleColor="#dce5fa").configure_title(color="#edf2ff", anchor="start")
                 st.altair_chart(chart, width="stretch", alt="Measured PSNR values for the selected payload sizes")
                 st.markdown("<div class='card'><div class='metric-label'>READING THE RESULTS</div><p style='margin:.6rem 0 0;color:#c0cbe0'>As more bits are embedded, more RGB channel LSBs are replaced. Each changed channel moves by only one intensity level, so per-channel error remains small; MSE generally rises and PSNR falls as payload grows. Capacity is fixed by image dimensions, while measured distortion also depends on the actual bits and pixel values.</p></div>", unsafe_allow_html=True)

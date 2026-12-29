@@ -12,6 +12,7 @@ Steganography hides the presence of a message; it does not encrypt the contents.
 - Report structural similarity (SSIM) as a visual similarity score.
 - Calculate payload capacity and run repeatable experiments at multiple payload lengths.
 - View an experiment table and PSNR chart.
+- Download the original and stego-images as PNG and export experiment results as CSV.
 
 ## Run locally
 
